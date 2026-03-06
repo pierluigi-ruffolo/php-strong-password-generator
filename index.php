@@ -1,31 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
 <?php
+session_start();
 require_once __DIR__ . "/functions.php";
 
-$isLengthPassword = $_GET["lengthPassword"] ?? null;
 $error = "";
-$response = "";
 
-if ($isLengthPassword !== null) {
-    if ($isLengthPassword === "") {
+$use_letters = $_GET["use_letters"] ?? "";
+$use_numbers = $_GET["use_numbers"] ?? "";
+$use_symbols = $_GET["use_symbols"] ?? "";
+if (isset($_GET["lengthPassword"])) {
+    if ($_GET["lengthPassword"] === "") {
         $error = "Campo obbligatorio: inserisci la lunghezza della password.";
-    } else if (!is_numeric($isLengthPassword)) {
+    } else if (!is_numeric($_GET["lengthPassword"])) {
 
         $error = "Errore: il valore inserito deve essere un numero intero.";
-    } else if ($isLengthPassword < 3 || $isLengthPassword > 32) {
+    } else if ($_GET["lengthPassword"] < 3 || $_GET["lengthPassword"] > 32) {
 
         $error = "La lunghezza deve essere compresa tra 3 e 32 caratteri.";
     } else {
 
-        $response = "La tua password è: " . generaPassword((int)$isLengthPassword);
+        $_SESSION["password"] = generaPassword((int)$_GET["lengthPassword"], $use_letters, $use_numbers, $use_symbols);
+        header("Location: result.php");
     }
 }
 
-
 ?>
 
-
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -48,13 +49,6 @@ if ($isLengthPassword !== null) {
             </div>
 
         <?php } ?>
-        <?php if ($response != "") { ?>
-            <div class="alert alert-info border-0 p-2 mb-4">
-                <p class="text-center"> <?php echo $response; ?> </p>
-            </div>
-
-        <?php } ?>
-
 
         <div class="card text-dark shadow-sm">
             <div class="card-body p-5">
@@ -69,7 +63,25 @@ if ($isLengthPassword !== null) {
                             <input type="number" name="lengthPassword" class="form-control" id="lengthPassword">
                         </div>
                     </div>
-
+                    <div class="row mb-4">
+                        <div class="col-sm-8">
+                            <label class="form-label">Includi nel generatore:</label>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="use_letters" id="checkLetters" <?php echo ($use_letters === "on") ? "checked" : ""; ?>>
+                                <label class="form-check-label" for="checkLetters">Lettere</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="use_numbers" id="checkNumbers" <?php echo ($use_numbers === "on") ? "checked" : ""; ?>>
+                                <label class="form-check-label" for="checkNumbers">Numeri</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="use_symbols" id="checkSymbols" <?php echo ($use_symbols === "on") ? "checked" : ""; ?>>
+                                <label class="form-check-label" for="checkSymbols">Simboli</label>
+                            </div>
+                        </div>
+                    </div>
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary px-4">Invia</button>
                         <a class="btn btn-primary px-4" href="index.php">Resetta</a>
